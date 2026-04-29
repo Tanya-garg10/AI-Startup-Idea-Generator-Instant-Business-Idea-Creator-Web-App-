@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Startup Idea Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-card-hover: #1a1a26;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --accent-glow: rgba(108, 92, 231, 0.3);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888a0;
+            --text-muted: #55556a;
+            --border: #2a2a3a;
+            --success: #00cec9;
+            --warning: #fdcb6e;
+            --danger: #ff7675;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(108, 92, 231, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108, 92, 231, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+            transition: all 1.5s ease;
+        }
+
+        .bg-glow-1 {
+            top: -200px;
+            right: -100px;
+            background: var(--accent);
+        }
+
+        .bg-glow-2 {
+            bottom: -200px;
+            left: -100px;
+            background: #00cec9;
+        }
+
+        /* Layout */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 0 2.5rem;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .logo-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+
+        h1 .gradient {
+            background: linear-gradient(135deg, var(--accent-light), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Generate Button */
+        .generate-section {
+            text-align: center;
+            margin: 2.5rem 0;
+        }
+
+        .btn-generate {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 1rem 2.4rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), #5a4bd1);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 24px var(--accent-glow);
+            overflow: hidden;
+        }
+
+        .btn-generate::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(108, 92, 231, 0.45);
+        }
+
+        .btn-generate:hover::before {
+            opacity: 1;
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .btn-generate.generating {
+            pointer-events: none;
+        }
+
+        .btn-generate .icon {
+            font-size: 1.3rem;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-generate.generating .icon {
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .category-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .pill {
+            padding: 0.45rem 1rem;
+            font-size: 0.82rem;
+            font-family: inherit;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .pill:hover,
+        .pill.active {
+            color: var(--accent-light);
+            border-color: var(--accent);
+            background: rgba(108, 92, 231, 0.1);
+        }
+
+        .pill.active {
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        /* Idea Card */
+        .idea-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-top: 1rem;
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .idea-card.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .idea-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--success), var(--accent-light));
+            background-size: 200% 100%;
+            animation: shimmer 3s ease infinite;
+        }
+
+        @keyframes shimmer {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .idea-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-radius: 100px;
+            margin-bottom: 1.2rem;
+        }
+
+        .idea-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.8rem;
+            line-height: 1.3;
+        }
+
+        .idea-tagline {
+            font-size: 1.05rem;
+            color: var(--accent-light);
+            font-weight: 500;
+            margin-bottom: 1.2rem;
+            font-style: italic;
+        }
+
+        .idea-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 1.8rem;
+        }
+
+        .idea-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 1.1rem;
+        }
+
+        .detail-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .detail-value {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .idea-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .tag {
+            padding: 0.3rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+        }
+
+        /* Card actions */
+        .card-actions {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 1.1rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            font-family: inherit;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-action:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-action.saved {
+            color: var(--warning);
+            border-color: rgba(253, 203, 110, 0.3);
+        }
+
+        /* History */
+        .history-section {
+            margin-top: 3rem;
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+        }
+
+        .history-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .history-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .history-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.2rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            opacity: 0;
+            transform: translateY(15px);
+            animation: fadeUp 0.4s ease forwards;
+        }
+
+        .history-item:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(108, 92, 231, 0.3);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .history-item-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .history-item-tagline {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .history-item-cat {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.6rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background: rgba(108, 92, 231, 0.12);
+            color: var(--accent-light);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.8rem 1.4rem;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            z-index: 100;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem 1rem 3rem;
+            }
+
+            header {
+                padding: 2rem 0 1.5rem;
+            }
+
+            .idea-card {
+                padding: 1.8rem 1.4rem;
+            }
+
+            .idea-details {
+                grid-template-columns: 1fr;
+            }
+
+            .card-actions {
+                flex-wrap: wrap;
+            }
+
+            .history-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Skeleton loading */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%);
+            background-size: 200% 100%;
+            animation: skeletonPulse 1.5s ease infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes skeletonPulse {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Accessibility */
+        .btn-generate:focus-visible,
+        .pill:focus-visible,
+        .btn-action:focus-visible,
+        .history-item:focus-visible {
+            outline: 2px solid var(--accent-light);
+            outline-offset: 2px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon" aria-hidden="true">⚡</div>
+                <span class="logo-text">IdeaSpark</span>
+            </div>
+            <h1>Generate Your Next<br><span class="gradient">Startup Idea</span></h1>
+            <p class="subtitle">Instant AI-powered startup concepts with market insights, tech stacks, and monetization
+                strategies. Your next big thing is one click away.</p>
+        </header>
+
+        <section class="generate-section" aria-label="Idea generator controls">
+            <button class="btn-generate" id="generateBtn" aria-label="Generate a new startup idea">
+                <span class="icon" aria-hidden="true">✦</span>
+                Generate Idea
+            </button>
+
+            <div class="category-pills" role="group" aria-label="Filter by category">
+                <button class="pill active" data-category="all">All</button>
+                <button class="pill" data-category="AI / ML">AI / ML</button>
+                <button class="pill" data-category="FinTech">FinTech</button>
+                <button class="pill" data-category="HealthTech">HealthTech</button>
+                <button class="pill" data-category="EdTech">EdTech</button>
+                <button class="pill" data-category="SaaS">SaaS</button>
+                <button class="pill" data-category="GreenTech">GreenTech</button>
+                <button class="pill" data-category="Social">Social</button>
+            </div>
+        </section>
+
+        <main id="ideaOutput" aria-live="polite">
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">💡</div>
+                <p class="empty-text">Hit the button above to spark your first idea.<br>Filter by category to narrow the
+                    focus.</p>
+            </div>
+        </main>
+
+        <section class="history-section" id="historySection" style="display:none;"
+            aria-label="Previously generated ideas">
+            <div class="history-header">
+                <span class="history-title">Recent Ideas</span>
+                <span class="history-count" id="historyCount"></span>
+            </div>
+            <div class="history-grid" id="historyGrid"></div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        // ── Startup Idea Database ──
+        const ideas = [
+            {
+                name: "MindMesh",
+                tagline: "Your second brain, powered by AI.",
+                description: "An AI-driven knowledge management platform that automatically organizes notes, bookmarks, and documents into an interconnected knowledge graph. Uses NLP to surface relevant insights when you need them most.",
+                category: "AI / ML",
+                market: "$12B Knowledge Management",
+                revenue: "Freemium SaaS — $15/mo Pro",
+                audience: "Researchers, writers, students",
+                techStack: "Next.js, Python, Neo4j, OpenAI",
+                tags: ["Knowledge Graph", "NLP", "Productivity", "B2C"]
+            },
+            {
+                name: "PayPulse",
+                tagline: "Real-time financial health for freelancers.",
+                description: "A smart financial dashboard built for gig workers and freelancers. Tracks income across platforms, predicts cash flow, automates tax savings, and provides personalized financial coaching.",
+                category: "FinTech",
+                market: "$4.5B Freelancer Tools",
+                revenue: "Subscription — $9.99/mo",
+                audience: "Freelancers, gig workers, solopreneurs",
+                techStack: "React Native, Node.js, Plaid API, PostgreSQL",
+                tags: ["Finance", "Freelance", "Automation", "Mobile-first"]
+            },
+            {
+                name: "VitalLoop",
+                tagline: "Preventive health, personalized daily.",
+                description: "A wearable-integrated health platform that combines biometric data with lifestyle inputs to deliver daily micro-health recommendations. Uses ML to detect early warning signs and nudge healthier habits.",
+                category: "HealthTech",
+                market: "$25B Digital Health",
+                revenue: "B2C Subscription + B2B Wellness",
+                audience: "Health-conscious adults 25-55",
+                techStack: "Flutter, TensorFlow Lite, AWS, FHIR API",
+                tags: ["Wearables", "ML", "Preventive Care", "B2B2C"]
+            },
+            {
+                name: "SkillForge",
+                tagline: "Learn by building, not watching.",
+                description: "A project-based learning platform where users build real applications with AI mentorship. Each lesson is a hands-on challenge with instant feedback, code review, and portfolio-ready output.",
+                category: "EdTech",
+                market: "$8B Online Learning",
+                revenue: "Freemium — $19/mo for mentorship",
+                audience: "Career switchers, junior developers",
+                techStack: "Svelte, Rust (WASM), Docker, GPT-4",
+                tags: ["Learn-by-doing", "AI Tutor", "Developer Tools", "B2C"]
+            },
+            {
+                name: "FlowDesk",
+                tagline: "The workspace that adapts to your workflow.",
+                description: "An AI-powered project management tool that learns team patterns and automatically adjusts workflows, priorities, and resource allocation. Reduces meeting overhead by 40% with smart async updates.",
+                category: "SaaS",
+                market: "$10B Project Management",
+                revenue: "Per-seat SaaS — $12/user/mo",
+                audience: "Remote teams, startups, agencies",
+                techStack: "React, Go, Redis, WebSockets",
+                tags: ["Productivity", "Remote Work", "AI Automation", "B2B"]
+            },
+            {
+                name: "CarbonLens",
+                tagline: "See your carbon footprint in real time.",
+                description: "A consumer app that tracks personal carbon emissions by analyzing purchases, travel, and energy usage. Gamifies reduction with challenges, community leaderboards, and verified carbon offset marketplace.",
+                category: "GreenTech",
+                market: "$7B Carbon Offset",
+                revenue: "Freemium + Offset Marketplace Commission",
+                audience: "Eco-conscious consumers 18-40",
+                techStack: "React Native, Python, Stripe, Carbon APIs",
+                tags: ["Sustainability", "Gamification", "Marketplace", "B2C"]
+            },
+            {
+                name: "CircleUp",
+                tagline: "Micro-communities for real connections.",
+                description: "A social platform that creates small, curated groups of 8-12 people based on shared interests and goals. Focuses on depth over breadth with structured conversation prompts and monthly virtual meetups.",
+                category: "Social",
+                market: "$6B Community Platforms",
+                revenue: "Premium membership — $7/mo",
+                audience: "Professionals seeking meaningful networks",
+                techStack: "Next.js, Elixir, PostgreSQL, WebRTC",
+                tags: ["Community", "Networking", "Mental Health", "B2C"]
+            },
+            {
+                name: "SynthVoice",
+                tagline: "Clone your voice. Own your content.",
+                description: "An AI voice cloning platform for content creators. Record 5 minutes of audio and generate unlimited voiceovers for podcasts, videos, and courses in your own voice — in 30+ languages.",
+                category: "AI / ML",
+                market: "$3B Voice AI",
+                revenue: "Usage-based — $0.02/minute generated",
+                audience: "YouTubers, podcasters, course creators",
+                techStack: "Python, PyTorch, FastAPI, GCP, FFmpeg",
+                tags: ["Voice AI", "Content Creation", "Multilingual", "API"]
+            },
+            {
+                name: "LedgerMate",
+                tagline: "Bookkeeping that does itself.",
+                description: "An AI bookkeeper for small businesses that auto-categorizes transactions, reconciles accounts, and generates tax-ready reports. Integrates with every major bank and accounting tool.",
+                category: "FinTech",
+                market: "$18B Accounting Software",
+                revenue: "Tiered SaaS — $29/mo small biz",
+                audience: "Small business owners, accountants",
+                techStack: "Vue.js, Python, Plaid, QuickBooks API",
+                tags: ["Accounting", "Automation", "Small Business", "B2B"]
+            },
+            {
+                name: "TherapyBridge",
+                tagline: "Mental health support between sessions.",
+                description: "A therapist-approved companion app that provides CBT exercises, mood tracking, and AI-guided journaling between therapy sessions. Syncs progress with licensed therapists via a secure dashboard.",
+                category: "HealthTech",
+                market: "$5B Mental Health Apps",
+                revenue: "B2B2C — Therapist subscription + patient freemium",
+                audience: "Therapy patients, licensed therapists",
+                techStack: "React Native, Node.js, MongoDB, HIPAA-compliant AWS",
+                tags: ["Mental Health", "CBT", "Therapist Tools", "HIPAA"]
+            },
+            {
+                name: "CodeCraft Academy",
+                tagline: "CS education through game design.",
+                description: "A platform where kids learn computer science by building their own video games. Visual block coding transitions to real code, with multiplayer game jams and parent progress dashboards.",
+                category: "EdTech",
+                market: "$3B Kids Coding",
+                revenue: "Family plan — $14.99/mo",
+                audience: "Kids 8-16, parents, schools",
+                techStack: "Unity WebGL, TypeScript, Firebase, Scratch-like DSL",
+                tags: ["Kids", "Game-based Learning", "Visual Coding", "B2C"]
+            },
+            {
+                name: "ShipFast",
+                tagline: "From idea to MVP in a weekend.",
+                description: "A no-code/low-code platform specifically designed for launching MVPs. Pre-built templates for SaaS, marketplaces, and mobile apps with built-in analytics, auth, payments, and deployment.",
+                category: "SaaS",
+                market: "$14B No-Code/Low-Code",
+                revenue: "Freemium — $49/mo for custom domains",
+                audience: "Non-technical founders, indie hackers",
+                techStack: "React, Supabase, Vercel, Stripe",
+                tags: ["No-Code", "MVP", "Indie Hackers", "Rapid Prototyping"]
+            },
+            {
+                name: "GridShare",
+                tagline: "Peer-to-peer renewable energy trading.",
+                description: "A blockchain-based platform enabling homeowners with solar panels to sell excess energy directly to neighbors. Smart contracts automate pricing, and a dashboard tracks generation, consumption, and earnings.",
+                category: "GreenTech",
+                market: "$11B Distributed Energy",
+                revenue: "Transaction fee — 2.5% per trade",
+                audience: "Solar panel owners, eco-communities",
+                techStack: "Solidity, React, IoT sensors, The Graph",
+                tags: ["Blockchain", "Solar", "P2P", "IoT"]
+            },
+            {
+                name: "Duet",
+                tagline: "Find your creative collaborator.",
+                description: "A matching platform for creative professionals — musicians find producers, writers find illustrators, filmmakers find editors. AI matches based on style, skill level, and project goals.",
+                category: "Social",
+                market: "$2B Creative Economy",
+                revenue: "Freemium + Featured Listings",
+                audience: "Musicians, artists, writers, filmmakers",
+                techStack: "Next.js, Python, Pinecone, Stripe Connect",
+                tags: ["Creative", "Matching", "Collaboration", "Marketplace"]
+            },
+            {
+                name: "DataWhisper",
+                tagline: "Ask your data anything, in plain English.",
+                description: "A natural language interface for business databases. Connect any SQL database and ask questions like 'What were our top products last quarter?' — get instant charts, tables, and insights.",
+                category: "AI / ML",
+                market: "$9B Business Intelligence",
+                revenue: "Per-seat SaaS — $25/user/mo",
+                audience: "Business analysts, non-technical managers",
+                techStack: "Python, LangChain, React, D3.js, PostgreSQL",
+                tags: ["NLP", "Business Intelligence", "Data Viz", "B2B"]
+            },
+            {
+                name: "NomadNest",
+                tagline: "Co-living spaces, curated for remote workers.",
+                description: "A platform connecting digital nomads with vetted co-living spaces worldwide. Includes community matching, workspace ratings, visa info, and flexible monthly bookings with no long-term commitments.",
+                category: "SaaS",
+                market: "$5B Digital Nomad Economy",
+                revenue: "Booking commission — 8% per stay",
+                audience: "Remote workers, digital nomads",
+                techStack: "Next.js, Prisma, Mapbox, Stripe",
+                tags: ["Remote Work", "Travel", "Community", "Marketplace"]
+            },
+            {
+                name: "FarmSight",
+                tagline: "Precision agriculture for small farms.",
+                description: "An affordable precision agriculture platform using drone imagery and soil sensors to help small-scale farmers optimize irrigation, detect crop disease early, and increase yields by up to 30%.",
+                category: "GreenTech",
+                market: "$8B Precision Agriculture",
+                revenue: "Hardware + SaaS — $39/mo",
+                audience: "Small to mid-size farms",
+                techStack: "Python, TensorFlow, React, LoRaWAN, AWS IoT",
+                tags: ["AgTech", "Drones", "IoT", "Computer Vision"]
+            },
+            {
+                name: "EquityPath",
+                tagline: "Democratizing startup investing.",
+                description: "A micro-investing platform that lets anyone invest as little as $10 in vetted early-stage startups. Features AI-powered due diligence reports, portfolio tracking, and community-driven deal flow.",
+                category: "FinTech",
+                market: "$6B Equity Crowdfunding",
+                revenue: "Carry fee — 10% on returns",
+                audience: "Retail investors, startup enthusiasts",
+                techStack: "React, Rust, PostgreSQL, Plaid, DocuSign API",
+                tags: ["Investing", "Crowdfunding", "AI Due Diligence", "RegCF"]
+            },
+            {
+                name: "PeerReview",
+                tagline: "Anonymous, structured feedback for teams.",
+                description: "A 360-degree feedback platform that uses AI to analyze sentiment, identify blind spots, and generate actionable growth plans. Designed for teams that want honest feedback without the awkwardness.",
+                category: "SaaS",
+                market: "$3B HR Tech",
+                revenue: "Per-seat — $6/user/mo",
+                audience: "HR teams, managers, startups",
+                techStack: "Vue.js, Python, NLP, PostgreSQL, Slack API",
+                tags: ["HR Tech", "Feedback", "Culture", "B2B"]
+            },
+            {
+                name: "StoryWeave",
+                tagline: "Collaborative storytelling, powered by AI.",
+                description: "A platform where users co-write interactive fiction with AI. Choose-your-own-adventure stories that adapt to reader choices, with community voting on plot directions and AI-generated illustrations.",
+                category: "Social",
+                market: "$4B Interactive Entertainment",
+                revenue: "Freemium — $5/mo for premium stories",
+                audience: "Writers, readers, RPG enthusiasts",
+                techStack: "Next.js, GPT-4, DALL-E, Supabase, WebSockets",
+                tags: ["Interactive Fiction", "AI Art", "Community", "Gaming"]
+            }
+        ];
+
+        // ── Category Colors ──
+        const categoryColors = {
+            "AI / ML": { bg: "rgba(108,92,231,0.15)", color: "#a29bfe", border: "rgba(108,92,231,0.3)" },
+            "FinTech": { bg: "rgba(0,206,201,0.15)", color: "#00cec9", border: "rgba(0,206,201,0.3)" },
+            "HealthTech": { bg: "rgba(255,118,117,0.15)", color: "#ff7675", border: "rgba(255,118,117,0.3)" },
+            "EdTech": { bg: "rgba(253,203,110,0.15)", color: "#fdcb6e", border: "rgba(253,203,110,0.3)" },
+            "SaaS": { bg: "rgba(99,110,255,0.15)", color: "#636eff", border: "rgba(99,110,255,0.3)" },
+            "GreenTech": { bg: "rgba(85,239,196,0.15)", color: "#55efc4", border: "rgba(85,239,196,0.3)" },
+            "Social": { bg: "rgba(255,159,243,0.15)", color: "#ff9ff3", border: "rgba(255,159,243,0.3)" }
+        };
+
+        // ── State ──
+        let currentCategory = "all";
+        let history = [];
+        let savedIdeas = new Set();
+        let lastIdeaIndex = -1;
+
+        // ── DOM ──
+        const generateBtn = document.getElementById('generateBtn');
+        const ideaOutput = document.getElementById('ideaOutput');
+        const historySection = document.getElementById('historySection');
+        const historyGrid = document.getElementById('historyGrid');
+        const historyCount = document.getElementById('historyCount');
+        const toast = document.getElementById('toast');
+        const pills = document.querySelectorAll('.pill');
+
+        // ── Category Filter ──
+        pills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                pills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                currentCategory = pill.dataset.category;
+            });
+        });
+
+        // ── Generate ──
+        generateBtn.addEventListener('click', () => {
+            generateBtn.classList.add('generating');
+
+            // Filter ideas
+            let pool = currentCategory === 'all'
+                ? ideas
+                : ideas.filter(i => i.category === currentCategory);
+
+            if (pool.length === 0) {
+                showToast("No ideas in this category yet!");
+                generateBtn.classList.remove('generating');
+                return;
+            }
+
+            // Avoid repeating the last idea
+            let index;
+            do {
+                index = Math.floor(Math.random() * pool.length);
+            } while (pool.length > 1 && pool[index] === ideas[lastIdeaIndex]);
+
+            const idea = pool[index];
+            lastIdeaIndex = ideas.indexOf(idea);
+
+            // Simulate brief generation delay
+            setTimeout(() => {
+                renderIdea(idea);
+                addToHistory(idea);
+                generateBtn.classList.remove('generating');
+            }, 600);
+        });
+
+        // ── Render Idea Card ──
+        function renderIdea(idea) {
+            const colors = categoryColors[idea.category];
+            const isSaved = savedIdeas.has(idea.name);
+
+            ideaOutput.innerHTML = `
+            <article class="idea-card" role="article" aria-label="Generated startup idea: ${idea.name}">
+                <span class="idea-category" style="background:${colors.bg};color:${colors.color};border:1px solid ${colors.border}">
+                    ${getCategoryIcon(idea.category)} ${idea.category}
+                </span>
+                <h2 class="idea-name">${idea.name}</h2>
+                <p class="idea-tagline">"${idea.tagline}"</p>
+                <p class="idea-description">${idea.description}</p>
+
+                <div class="idea-details">
+                    <div class="detail-item">
+                        <div class="detail-label">🎯 Target Market</div>
+                        <div class="detail-value">${idea.market}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">💰 Revenue Model</div>
+                        <div class="detail-value">${idea.revenue}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">👥 Audience</div>
+                        <div class="detail-value">${idea.audience}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">🛠️ Tech Stack</div>
+                        <div class="detail-value">${idea.techStack}</div>
+                    </div>
+                </div>
+
+                <div class="idea-tags">
+                    ${idea.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn-action ${isSaved ? 'saved' : ''}" onclick="toggleSave('${idea.name}')" aria-label="${isSaved ? 'Remove from saved' : 'Save this idea'}">
+                        ${isSaved ? '★' : '☆'} ${isSaved ? 'Saved' : 'Save'}
+                    </button>
+                    <button class="btn-action" onclick="copyIdea()" aria-label="Copy idea to clipboard">
+                        📋 Copy
+                    </button>
+                    <button class="btn-action" onclick="shareIdea('${idea.name}', '${idea.tagline}')" aria-label="Share this idea">
+                        🔗 Share
+                    </button>
+                </div>
+            </article>
+        `;
+
+            // Trigger animation
+            requestAnimationFrame(() => {
+                const card = ideaOutput.querySelector('.idea-card');
+                if (card) card.classList.add('visible');
+            });
+        }
+
+        // ── Category Icons ──
+        function getCategoryIcon(cat) {
+            const icons = {
+                "AI / ML": "🤖",
+                "FinTech": "💳",
+                "HealthTech": "🏥",
+                "EdTech": "📚",
+                "SaaS": "☁️",
+                "GreenTech": "🌱",
+                "Social": "🤝"
+            };
+            return icons[cat] || "💡";
+        }
+
+        // ── History ──
+        function addToHistory(idea) {
+            // Avoid duplicates at the top
+            history = history.filter(h => h.name !== idea.name);
+            history.unshift(idea);
+            if (history.length > 12) history.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+
+            historySection.style.display = 'block';
+            historyCount.textContent = `${history.length} generated`;
+
+            historyGrid.innerHTML = history.map((idea, i) => {
+                const colors = categoryColors[idea.category];
+                return `
+                <div class="history-item" style="animation-delay:${i * 0.05}s"
+                     onclick="renderIdea(ideas[${ideas.indexOf(idea)}])"
+                     tabindex="0" role="button"
+                     aria-label="View idea: ${idea.name}"
+                     onkeydown="if(event.key==='Enter')renderIdea(ideas[${ideas.indexOf(idea)}])">
+                    <div class="history-item-name">${getCategoryIcon(idea.category)} ${idea.name}</div>
+                    <div class="history-item-tagline">${idea.tagline}</div>
+                    <span class="history-item-cat" style="background:${colors.bg};color:${colors.color}">${idea.category}</span>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // ── Actions ──
+        function toggleSave(name) {
+            if (savedIdeas.has(name)) {
+                savedIdeas.delete(name);
+                showToast("Removed from saved ideas");
+            } else {
+                savedIdeas.add(name);
+                showToast("💾 Idea saved!");
+            }
+            // Re-render current card to update button
+            const currentIdea = ideas.find(i => i.name === name);
+            if (currentIdea) renderIdea(currentIdea);
+        }
+
+        function copyIdea() {
+            const card = document.querySelector('.idea-card');
+            if (!card) return;
+            const text = card.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("📋 Copied to clipboard!");
+            }).catch(() => {
+                showToast("Couldn't copy — try manually.");
+            });
+        }
+
+        function shareIdea(name, tagline) {
+            const text = `🚀 Startup Idea: ${name} — "${tagline}" — Generated with IdeaSpark`;
+            if (navigator.share) {
+                navigator.share({ title: name, text }).catch(() => { });
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast("🔗 Share text copied!");
+                });
+            }
+        }
+
+        // ── Toast ──
+        let toastTimeout;
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ── Keyboard shortcut ──
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target === document.body) {
+                e.preventDefault();
+                generateBtn.click();
+            }
+        });
+    </script>
+</body>
+
+</html>
