@@ -64,6 +64,5 @@ Contributions are welcome! Feel free to open an issue or submit a pull request.
 4. Push to the branch (`git push origin feature/new-idea`)
 5. Open a Pull Request
 
----
 
 Made with 💡 by [Tanya Garg](https://github.com/Tanya-garg10)
